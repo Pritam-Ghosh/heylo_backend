@@ -9,7 +9,7 @@ AuthRouter
     .post("/signup", handleSignup)
     .post("/login", handleLogin)
     .get("/profile",AuthMiddleware, handleProfile)
-    .get("/allProfile",AuthMiddleware, handleGetAllProfile)
+    .get("/allUser",AuthMiddleware, handleGetAllProfile)
 .post("/google-login", handleGoogleLogin);
 
 module.exports = {
