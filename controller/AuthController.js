@@ -90,6 +90,7 @@ const handleProfile = async (req, resp) => {
         return resp.status(200).json({
             status: "success",
             message: `my profile name: ${user.name}`,
+            user:user
 
         });
 
