@@ -7,7 +7,7 @@ const promisifyJWTVerify = promisify(jwt.verify)
 const AuthMiddleware = async (req, resp, next) => {
     try {
         if (!req.cookies || !req.cookies.userInfo) {
-            return resp.status(200).json({
+            return resp.status(401).json({
                 message: "Please login first!",
             })
         }
