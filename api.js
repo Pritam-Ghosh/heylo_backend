@@ -6,7 +6,9 @@ const { createServer } = require('node:http');
 const { Server } = require('socket.io');
 const cors = require("cors");
 const { AuthRouter } = require("./router/AuthRouter");
-const cookieParser = require('cookie-parser')
+const cookieParser = require('cookie-parser');
+const { MessageModel } = require("./model/MessageModel");
+const { MessageRouter } = require("./router/MessageRouter");
 
 
 const corsConfig = {
@@ -39,21 +41,49 @@ io.on('connection', (socket) => {
         console.log("User joined room: ", userId)
     })
 
-socket.on("send-message",(data)=>{
-io.to(data.receiverId).emit("receive-message",{
-    senderId: data.senderId,
-    message: data.message,
-    time: new Date()
-})
-})
+    // socket.on("send-message", (data) => {
+    //     io.to(data.receiverId).emit("receive-message", {
+    //         senderId: data.senderId,
+    //         message: data.message,
+    //         time: new Date()
+    //     })
+    // })
 
-    socket.on("disconnect",()=>{
-        console.log("user disconnect",socket.id)
+    socket.on("send-message", async (data) => {
+    try {
+        const newMessage = await MessageModel.create({
+            sender: data.senderId,
+            receiver: data.receiverId,
+            message: data.message
+        })
+
+        io.to(data.receiverId).emit("receive-message", {
+            _id: newMessage._id,
+            senderId: newMessage.sender,
+            receiverId: newMessage.receiver,
+            message: newMessage.message,
+            time: newMessage.createdAt
+        })
+
+        io.to(data.senderId).emit("message-sent", {
+            _id: newMessage._id,
+            senderId: newMessage.sender,
+            receiverId: newMessage.receiver,
+            message: newMessage.message,
+            time: newMessage.createdAt
+        })
+
+    } catch (err) {
+        console.log("Message error:", err.message)
+    }
+})
+    socket.on("disconnect", () => {
+        console.log("user disconnect", socket.id)
     })
 });
 
 app.use("/api/auth", AuthRouter)
-
+app.use("/api/messages", MessageRouter)
 const PORT = process.env.PORT || 5000
 server.listen(PORT, () => {
     console.log(`-----localhost:${PORT}-----`)
