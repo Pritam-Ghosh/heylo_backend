@@ -57,10 +57,12 @@ const handleLogin = async (req, resp) => {
 
         const authToken = await promisifyJWTSign({ userId: user._id }, process.env.JWT_SECRET_KEY)
 
-        resp.cookie("userInfo", authToken, {
-            maxAge: 24 * 60 * 60 * 1000,
-            httpOnly: true
-        })
+     resp.cookie("userInfo", authToken, {
+    maxAge: 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    secure: true,
+    sameSite: "none"
+})
 
 
         return resp.status(200).json({
