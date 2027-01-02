@@ -292,6 +292,36 @@ const handleUpdateName = async (req, resp) => {
     }
 }
 
+const handleUpdateStatus = async (req, resp) => {
+    try {
+        const { status } = req.body
+
+        if (typeof status !== "string" || status.trim().length > 100) {
+            return resp.status(400).json({ message: "Status must be 100 characters or less" })
+        }
+
+        const user = await UserModel.findByIdAndUpdate(
+            req.userId,
+            { status: status.trim() },
+            { new: true }
+        ).select("-password")
+
+        return resp.status(200).json({ user })
+    } catch (err) {
+        return resp.status(500).json({ message: err.message })
+    }
+}
+
+const handleLogout = (req, resp) => {
+    resp.clearCookie("userInfo")
+
+    return resp.status(200).json({
+        status: "success",
+        message: "Logout successful"
+    })
+}
+
+
 module.exports = {
     handleSignup,
     handleLogin,
@@ -299,5 +329,8 @@ module.exports = {
     handleGetAllProfile,
     handleGoogleLogin,
     handleUploadProfilePhoto,
-    handleUpdateName
+    handleUpdateName,
+    handleUpdateStatus,
+    handleLogout
+    
 }

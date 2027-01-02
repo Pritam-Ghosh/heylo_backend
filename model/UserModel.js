@@ -38,9 +38,19 @@ const userSchema = new mongoose.Schema({
         sparse: true
     },
     profilePhoto: {
-    type: String,
-    default: ""
-}
+        type: String,
+        default: ""
+    },
+    status: {
+        type: String,
+        default: "",
+        trim: true,
+        maxLength: 100
+    },
+    lastSeen: { 
+        type: Date, 
+        default: null 
+    }
 
 })
 
