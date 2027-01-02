@@ -1,4 +1,4 @@
-const { handleSignup, handleLogin, handleProfile, handleGetAllProfile,handleGoogleLogin } = require("../controller/AuthController")
+const { handleSignup, handleLogin, handleProfile, handleGetAllProfile,handleGoogleLogin, handleUpdateName } = require("../controller/AuthController")
 
 const express = require("express")
 const { AuthMiddleware } = require("../middleware/AuthMiddlware")
@@ -12,8 +12,8 @@ AuthRouter
     .get("/profile",AuthMiddleware, handleProfile)
     .get("/allUser",AuthMiddleware, handleGetAllProfile)
 .post("/google-login", handleGoogleLogin)
-.post("/upload-profile-photo", AuthMiddleware, upload.single("profilePhoto"), handleUploadProfilePhoto);
-
+.post("/upload-profile-photo", AuthMiddleware, upload.single("profilePhoto"), handleUploadProfilePhoto)
+.patch("/updateName", AuthMiddleware, handleUpdateName)
 module.exports = {
     AuthRouter
 }

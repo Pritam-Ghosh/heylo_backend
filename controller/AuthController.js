@@ -270,7 +270,27 @@ const handleUploadProfilePhoto = async (req, resp) => {
 //     }
 // }
 
+const handleUpdateName = async (req, resp) => {
+    try {
+        const name =  req.body.name 
 
+        if (!name) {
+            return resp.status(400).json({ 
+                message: "name require"
+             })
+        }
+
+        const user = await UserModel.findByIdAndUpdate(
+            req.userId,
+            { name },
+            { new: true }
+        ).select("-password")
+
+        return resp.status(200).json({ user })
+    } catch (err) {
+        return resp.status(500).json({ message: err.message })
+    }
+}
 
 module.exports = {
     handleSignup,
@@ -278,5 +298,6 @@ module.exports = {
     handleProfile,
     handleGetAllProfile,
     handleGoogleLogin,
-    handleUploadProfilePhoto
+    handleUploadProfilePhoto,
+    handleUpdateName
 }
