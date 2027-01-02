@@ -9,6 +9,12 @@ const { OAuth2Client } = require("google-auth-library");
 const cloudinary = require("../config/Cloudinary")
 console.log("Cloudinary uploader:", typeof cloudinary.uploader)
 const streamifier = require("streamifier")
+const authCookieOptions = {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none"
+}
+
 const handleSignup = async (req, resp) => {
     try {
         const userObject = req.body
@@ -58,9 +64,7 @@ const handleLogin = async (req, resp) => {
         const authToken = await promisifyJWTSign({ userId: user._id }, process.env.JWT_SECRET_KEY)
 resp.cookie("userInfo", authToken, {
     maxAge: 24 * 60 * 60 * 1000,
-    httpOnly: true,
-    secure: true,
-    sameSite: "none"
+    ...authCookieOptions
 })
 
 
@@ -183,7 +187,7 @@ const handleGoogleLogin = async (req, res) => {
 
         res.cookie("userInfo", authToken, {
             maxAge: 1000 * 60 * 60 * 24,
-            httpOnly: true,
+            ...authCookieOptions
         });
 
         return res.status(200).json({
@@ -314,7 +318,7 @@ const handleUpdateStatus = async (req, resp) => {
 }
 
 const handleLogout = (req, resp) => {
-    resp.clearCookie("userInfo")
+    resp.clearCookie("userInfo", authCookieOptions)
 
     return resp.status(200).json({
         status: "success",
