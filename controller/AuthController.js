@@ -56,8 +56,7 @@ const handleLogin = async (req, resp) => {
         // const user = await UserModel.findOne({ email: email })
 
         const authToken = await promisifyJWTSign({ userId: user._id }, process.env.JWT_SECRET_KEY)
-
-     resp.cookie("userInfo", authToken, {
+resp.cookie("userInfo", authToken, {
     maxAge: 24 * 60 * 60 * 1000,
     httpOnly: true,
     secure: true,

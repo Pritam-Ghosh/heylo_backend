@@ -15,8 +15,8 @@ const { UserModel } = require("./model/UserModel")
 
 const corsConfig = {
     origin: [
+        "https://heylo-frontend-sable.vercel.app",
         "http://localhost:5173",
-        "https://heylo-frontend-sable.vercel.app"
     ],
     credentials: true
 }
@@ -24,13 +24,7 @@ const corsConfig = {
 const app = express()
 const server = createServer(app);
 const io = new Server(server, {
-    cors: {
-        origin: [
-            "http://localhost:5173",
-            "https://heylo-frontend-sable.vercel.app"
-        ],
-        credentials: true
-    }
+    cors: corsConfig
 })
 app.use(express.json())
 app.use(cors(corsConfig))
