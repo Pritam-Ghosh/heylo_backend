@@ -37,10 +37,10 @@ const userSchema = new mongoose.Schema({
         default: null,
         sparse: true
     },
-    profileImage: {
-        type: String,
-        default: "",
-    },
+    profilePhoto: {
+    type: String,
+    default: ""
+}
 
 })
 

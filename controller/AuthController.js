@@ -6,6 +6,9 @@ const promisifyJWTSign = promisify(jwt.sign)
 const promisifyJWTVerify = promisify(jwt.verify)
 const bcrypt = require('bcrypt');
 const { OAuth2Client } = require("google-auth-library");
+const cloudinary = require("../config/Cloudinary")
+console.log("Cloudinary uploader:", typeof cloudinary.uploader)
+const streamifier = require("streamifier")
 const handleSignup = async (req, resp) => {
     try {
         const userObject = req.body
@@ -198,6 +201,47 @@ const handleGoogleLogin = async (req, res) => {
     }
 };
 
+const handleUploadProfilePhoto = async (req, resp) => {
+    try {
+        if (!req.file) {
+            return resp.status(400).json({
+                status: "failure",
+                message: "Please select a profile photo"
+            })
+        }
+
+        const result = await new Promise((resolve, reject) => {
+            streamifier.createReadStream(req.file.buffer)
+                .pipe(cloudinary.uploader.upload_stream(
+                    { folder: "heylo/profile" },
+                    (error, result) => {
+                        if (error) reject(error)
+                        else resolve(result)
+                    }
+                ))
+        })
+
+        const user = await UserModel.findByIdAndUpdate(
+            req.userId,
+            { profilePhoto: result.secure_url },
+            { new: true }
+        )
+
+        return resp.status(200).json({
+            status: "success",
+            message: "Profile photo uploaded successfully",
+            user
+        })
+
+    } catch (err) {
+        console.error("Cloudinary upload error:", err)
+
+    return resp.status(500).json({
+        status: "failure",
+        message: err.message
+    })
+    }
+}
 
 // const handleGetProfileById = async (req, resp) => {
 //     try {
@@ -233,5 +277,6 @@ module.exports = {
     handleLogin,
     handleProfile,
     handleGetAllProfile,
-    handleGoogleLogin
+    handleGoogleLogin,
+    handleUploadProfilePhoto
 }
